@@ -3,7 +3,7 @@ import { ApiError } from '../utils';
 import { isDev } from '../config';
 
 export function errorHandler(
-  err: Error,
+  err: Error | ApiError,
   _req: Request,
   res: Response,
   _next: NextFunction
@@ -88,7 +88,7 @@ export function errorHandler(
   });
 }
 
-function getErrorCode(statusCode: number): string {
+export function getErrorCode(statusCode: number): string {
   const codes: Record<number, string> = {
     400: 'BAD_REQUEST',
     401: 'UNAUTHORIZED',

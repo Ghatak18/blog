@@ -1,15 +1,28 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ZodSchema, ZodError } from 'zod';
-import { ApiError } from '../utils';
 
 type ValidationTarget = 'body' | 'query' | 'params';
 
+declare global {
+  namespace Express {
+    interface Request {
+      validatedQuery?: any;
+    }
+  }
+}
+
 export function validate(schema: ZodSchema, target: ValidationTarget = 'body') {
-  return (req: Request, _res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = schema.parse(req[target]);
-      // Replace with parsed (transformed) data
-      req[target] = parsed;
+
+      if (target === 'body') {
+        req.body = parsed;
+      } else if (target === 'query') {
+        req.validatedQuery = parsed;
+      }
+      // Don't reassign req.params — it's not needed and causes type issues
+
       next();
     } catch (error) {
       if (error instanceof ZodError) {
@@ -17,11 +30,17 @@ export function validate(schema: ZodSchema, target: ValidationTarget = 'body') {
           field: err.path.join('.'),
           message: err.message,
         }));
-        
-        next(ApiError.badRequest('Validation failed'));
-      } else {
-        next(error);
+
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Validation failed',
+            details,
+          },
+        });
       }
+      next(error);
     }
   };
 }
