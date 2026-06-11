@@ -258,17 +258,17 @@ export interface IPostModel extends Model<IPostDocument> {
 export interface IUserModel extends Model<IUserDocument> {
   findByEmail(email: string): Promise<IUserDocument | null>;
 }
-export interface UploadedFile {
-  fieldname: string;
-  originalname: string;
-  encoding: string;
-  mimetype: string;
-  destination: string;
-  filename: string;
-  path: string;
-  size: number;
-}
+// export interface UploadedFile {
+//   fieldname: string;
+//   originalname: string;
+//   encoding: string;
+//   mimetype: string;
+//   destination: string;
+//   filename: string;
+//   path: string;
+//   size: number;
+// }
 
-export interface AuthRequestWithFile extends AuthRequest {
-  file?: UploadedFile;
-}
+// export interface AuthRequestWithFile extends AuthRequest {
+//   file?: UploadedFile;
+// }

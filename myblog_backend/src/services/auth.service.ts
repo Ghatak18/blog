@@ -11,10 +11,18 @@ export class AuthService {
     const { email, password } = data;
 
     // Find user and explicitly include password field
-    const user = await User.findOne({ email }).select('+password');
+    
+    console.log('Login attempt for:', email);
+
+  // Try without select first
+  const user = await User.findOne({ email }).select('+password');
+  console.log('User found (without select):', !!user);
+  
     if (!user) {
       throw ApiError.unauthorized('Invalid email or password');
     }
+    console.log('User found:', user.email, 'Password hash exists:', !!user.password);
+
 
     // Check password
     const isMatch = await user.comparePassword(password);
@@ -59,7 +67,7 @@ export class AuthService {
       email,
       password,
       displayName,
-      role: 'admin', // First user is admin, you can change this later
+      role: 'author', // First user is admin, you can change this later
     });
 
     // Generate token

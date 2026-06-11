@@ -1,10 +1,9 @@
-import type { Response } from 'express';
+import type { Request,Response } from 'express';
 import type { AuthRequest } from '../types';
-import type { AuthRequestWithFile } from '../types';
 import { cloudinaryService } from '../services';
 import { asyncHandler, ApiResponse, ApiError } from '../utils';
 
-export const uploadImage = asyncHandler(async (req: AuthRequestWithFile, res: Response) => {
+export const uploadImage = asyncHandler(async (req: Request, res: Response) => {
   if (!req.file) {
     throw ApiError.badRequest('No file uploaded');
   }
